@@ -12,6 +12,8 @@ export default {
         modalText: {
             title: "Are you sure you want to delete this conversation?",
             content: "Once deleted, it cannot be restored. Please operate with caution.",
+            logoutTitle: "Are you sure you want to exit?",
+            logoutTip: "The data will be cleared after exiting",
             ok: "OK",
             cancel: "cancel",
         }

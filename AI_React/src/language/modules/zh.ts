@@ -12,6 +12,8 @@ export default {
         modalText: {
             title: "确定要删除此会话吗？",
             content: "删除后无法恢复，请谨慎操作。",
+            logoutTitle: "确定要退出吗？",
+            logoutTip: "退出后数据将被清空",
             ok: "确定",
             cancel: "取消",
         }

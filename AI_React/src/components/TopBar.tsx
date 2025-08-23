@@ -18,6 +18,7 @@ import {
     useWriteContract,
 } from "wagmi";
 import { sepolia } from "wagmi/chains";
+import { Modal } from "antd";
 
 const CONTRACT = import.meta.env.VITE_CONTRACT as `0x${string}`;
 
@@ -90,9 +91,21 @@ export default function TopBar() {
     };
 
     const onDisconnect = () => {
-        disconnect();
-        clearAll();
-        switchSession(sessions[0].id);
+
+
+        Modal.confirm({
+            title: `${t("sidebar.modalText.title")}`,
+            content: `${t("sidebar.modalText.content")}`,
+            okText: `${t("sidebar.modalText.ok")}`,
+            cancelText: `${t("sidebar.modalText.cancel")}`,
+            onOk: () => {
+                // 删除会话
+                disconnect();
+                clearAll();
+                switchSession(sessions[0].id);
+            },
+        });
+
     };
 
     return (
