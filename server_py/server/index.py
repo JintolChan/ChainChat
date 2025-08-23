@@ -13,6 +13,10 @@ load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 from chain import isActive
 from aiProxy import callAI
 
+from chain import isActive, stake_amount
+
+
+
 # === DB ===
 from db import db_session, engine
 from models import init_db, Topic, Message, now_utc
@@ -69,8 +73,17 @@ def access_status():
         return jsonify({"ok": False, "msg": "address required"}), 400
     active = isActive(address)
     used = _daily_usage.get(f"{dayKey()}:{address}", 0)
-    daily_limit = int(os.getenv("DAILY_TOKENS", "20000"))
-    return jsonify({"ok": True, "data": {"active": active, "used": used, "daily_limit": daily_limit}})
+    stake_amounts = stake_amount(address)
+    use_number = float(stake_amounts["formatted"]) * 10000 # 使用的数量
+    return jsonify({"ok": True, "data": {"active": active, "used": used, "daily_limit": use_number}})
+
+@app.get("/stake/amount")
+def read_stake_amount():
+    addr = (request.args.get("address") or request.headers.get("x-address") or "").strip()
+    if not addr:
+        return jsonify({"ok": False, "msg": "address required"}), 400
+    return jsonify({"ok": True, "data": stake_amount(addr)})
+
 
 # ===== 主题：创建 / 列表 / 重命名 / 归档 =====
 
