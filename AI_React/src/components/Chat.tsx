@@ -1,4 +1,5 @@
 import MarkdownViewer from "@/components/MarkdownViewer.tsx";
+import {useStatusStore} from "@/stores/useStatusStore.ts";
 import { useState, useRef, useEffect } from "react";
 import { useChatStore } from "@/stores/chatStore";
 import { useAccount } from "wagmi";
@@ -14,17 +15,23 @@ export default function Chat() {
     const [loading, setLoading] = useState(false);
     const { address } = useAccount();
     const { t } = useTranslation();
+    const { setStatusInfo } = useStatusStore();
 
-    // Ref for textarea
     const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
+    const messagesEndRef = useRef<HTMLDivElement | null>(null); // ⬅️ 新增：滚动定位点
 
-    // Adjust textarea height based on content
+    // 每次消息变化后自动滚动到底
     useEffect(() => {
-        if (textAreaRef.current) {
-            textAreaRef.current.style.height = "auto"; // Reset height
-            textAreaRef.current.style.height = `${textAreaRef.current.scrollHeight}px`; // Set to scrollHeight
+        if (messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
         }
-    }, [input]);
+    }, [activeSession.messages]);
+
+    async function refreshStatus() {
+        if (!address) return;
+        const res = await API.accessGetStatus(address);
+        setStatusInfo(res.data);
+    }
 
     async function sendMessage() {
         if (!input.trim() || !address) return;
@@ -44,12 +51,13 @@ export default function Chat() {
             addMessage("assistant", `${t("chat.error")}: ${e}`);
         } finally {
             setLoading(false);
+            await refreshStatus();
         }
     }
 
     return (
         <div className="flex-1 flex flex-col h-full bg-white dark:bg-gray-900 transition-colors">
-            {/* 消息区（可滚动） */}
+            {/* 消息区 */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {activeSession.messages.length > 0 ? (
                     activeSession.messages.map((m) => (
@@ -73,12 +81,13 @@ export default function Chat() {
                         <h1 className="text-gray-500 dark:text-gray-300">{t("chat.introduce")}</h1>
                     </div>
                 )}
+                {/* ⬇️ 滚动定位点 */}
+                <div ref={messagesEndRef} />
             </div>
 
-            {/* 输入区（固定在底部） */}
+            {/* 输入区 */}
             <div className="border-t bg-gray-50 dark:bg-gray-800 dark:border-gray-600 p-4 transition-colors">
                 <div className="flex items-end gap-2">
-                    {/* 输入框 */}
                     <textarea
                         ref={textAreaRef}
                         className="flex-1 border rounded-2xl px-4 py-2 resize-none shadow-sm
@@ -97,8 +106,6 @@ export default function Chat() {
                         }}
                         placeholder={t("chat.inputPlaceholder")}
                     />
-
-                    {/* 发送按钮 */}
                     <button
                         onClick={sendMessage}
                         disabled={!address || loading}

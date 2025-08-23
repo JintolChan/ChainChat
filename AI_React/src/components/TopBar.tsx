@@ -3,6 +3,7 @@ import { API } from "@/api";
 import ChatModal from "@/components/ChatModal.tsx";
 import { useChatStore } from "@/stores/chatStore";
 import { useSystemStore } from "@/stores/systemStore.ts";
+import {useStatusStore} from "@/stores/useStatusStore.ts";
 import { hiddenMiddle } from "@/utils/addressUtils";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -43,8 +44,7 @@ export default function TopBar() {
         args: [address ?? "0x0000000000000000000000000000000000000000"],
         query: { enabled: !!address, refetchInterval: 4000 },
     });
-    const [statusInfo, setStatusInfo] = useState<{ used?: number; daily_limit?: number } | null>(null);
-
+    const { statusInfo, setStatusInfo } = useStatusStore();
     const chainOk = !isConnected || chainId === sepolia.id;
 
     async function refreshStatus() {
@@ -60,7 +60,7 @@ export default function TopBar() {
     }
 
     async function doUnstake() {
-        await API.unstakeFixed(writeContractAsync, publicClient);
+        await API.unStakeFixed(writeContractAsync, publicClient);
         await refetch();
         await refreshStatus();
     }

@@ -6,7 +6,15 @@ export default {
     sidebar: {
         newChat: "New Chat",
         defaultChat: "Default Chat",
-        placeholder: "Untitled Chat"
+        placeholder: "Untitled Chat",
+        switchDark: "Switch dark",
+        switchLight: "Switch light",
+        modalText: {
+            title: "Are you sure you want to delete this conversation?",
+            content: "Once deleted, it cannot be restored. Please operate with caution.",
+            ok: "OK",
+            cancel: "cancel",
+        }
     },
     topBar: {
         toggleSidebar: "Toggle Sidebar",

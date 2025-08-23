@@ -6,7 +6,15 @@ export default {
     sidebar: {
         newChat: "新建会话",
         defaultChat: "默认会话",
-        placeholder: "未命名会话"
+        placeholder: "未命名会话",
+        switchDark: "切换到深色模式",
+        switchLight: "切换到浅色模式",
+        modalText: {
+            title: "确定要删除此会话吗？",
+            content: "删除后无法恢复，请谨慎操作。",
+            ok: "确定",
+            cancel: "取消",
+        }
     },
     topBar: {
         toggleSidebar: "切换侧边栏",
